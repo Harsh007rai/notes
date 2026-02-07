@@ -1,0 +1,13 @@
+Now calling future.get() could give you issue related to the long waiting time if that task has not processed & returned anything yet. So to resolve that issue we can pass timeout in the parameter of get method.
+
+ex: try(ExecutorService service = Executors.newFixedThreadPool(2)){
+Future<Integer> result = service.submit(new ReturnValue());
+
+sout(result.get(1, TimeUnit.SECONDS)); // if you use this arg, then we'll need to handle the timeoutException
+}
+
+
+Future.cancel(true); // if you pass true then in future it may get interrupted.
+
+future.isCancelled();
+future.isDone();

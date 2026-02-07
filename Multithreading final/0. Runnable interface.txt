@@ -1,0 +1,4 @@
+In Java, Runnable is a functional interface in the java.lang package, designed to represent a task or unit of work that can be executed by a thread. It is a core component of Java's multithreading model. 
+Key characteristics of Runnable:
+Single run() method:
+The Runnable interface contains only one abstract method: public void run(). This method defines the code that will be executed when the Runnable is run by a thread.

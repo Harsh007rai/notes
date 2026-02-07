@@ -1,0 +1,37 @@
+In multithreaded programming, TCB (Thread Control Block) and TLS (Thread-Local Storage) are distinct concepts related to thread management and data storage. A TCB is a data structure maintained by the operating system to manage threads, while TLS is a memory management method that provides each thread with its own private copy of global data. [1, 2]  
+TCB (Thread Control Block): [3, 4, 5]  
+
+• Definition: A TCB is a data structure within the operating system kernel that holds all the information needed to manage a specific thread. 
+• Purpose: It acts as a thread's "identity card" within the OS, allowing the system to track, schedule, and control the thread's execution. 
+• Contents: A TCB typically includes: 
+	• Thread ID 
+	• Thread state (e.g., running, waiting, blocked) 
+	• CPU registers (including the stack pointer) 
+	• Scheduling information (priority, etc.) 
+	• Pointers to resources used by the thread (memory, files, etc.) 
+	• Possibly a pointer to the thread's TLS data. [3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]  
+
+TLS (Thread-Local Storage): [1, 1, 3, 4]  
+
+• Definition: TLS allows each thread to have its own private copy of a variable, even if that variable is declared with a global or static scope. [1, 1, 3, 4]  
+• Purpose: It enables threads to maintain independent state without the need for explicit synchronization or data passing. [1, 1, 16, 16, 17, 18, 19]  
+• Implementation: TLS is typically implemented using a memory region (TLS block) associated with each thread and a mechanism (e.g., a pointer in the TCB) to access it. [1, 1, 16, 16]  
+• Use Cases: 
+	• Storing thread-specific data like error codes (e.g., errno). 
+	• Caching thread-specific data for performance. 
+	• Implementing thread-safe data structures. [1, 20, 21]  
+
+Key Differences Summarized: 
+
+| Feature | TCB | TLS  |
+| --- | --- | --- |
+| Purpose | Thread management | Thread-specific data storage  |
+| Scope | Kernel-level | User-level (within a thread)  |
+| Data | Thread metadata, resources | Thread's private global data  |
+| Relationship | TCB may contain a pointer to TLS data | TLS data is accessed via the TCB or other thread-specific mechanism  |
+
+Example: 
+Imagine a function that needs to track the number of times it's been called within a thread. 
+
+• Without TLS: Using a global counter would require synchronization mechanisms (locks, etc.) to prevent race conditions when multiple threads call the function. [1, 1, 24]  
+• With TLS: Each thread can have its own counter stored in its TLS region, eliminating the need for synchronization. [1, 1, 25, 25, 26, 27, 28]  

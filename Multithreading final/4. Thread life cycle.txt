@@ -1,0 +1,4 @@
+* new state : every thread is in new state until we call start() on it.
+* active state : Every thread is in this state after we call start() on it. It has two substates, runnable & running.
+* Every thread is in blocked state when its waiting for some other thread to finish.
+* Every thread is in terminated state after its done with the required task.

@@ -1,0 +1,55 @@
+public class TheadExample{
+
+psvm(){
+Thread one = new Thread(() -> {
+for(int i=0; i<5; i++){
+sout("Thread 1 "+i);  // line 1
+}
+});
+
+Thread two = new Thread(() -> {
+for(int i=0; i<5; i++){
+sout("Thread 2 "+i); // line 2
+}
+});
+
+one.start(); // linet1
+two.start(); // linet2
+sout("Done executing the thread"); // line 3
+}
+}
+
+here line 3 will get printed first then line line1 & line2 (also line1 & line2 will get printed in any random orders because main thread has more priority then the normal threads by default by the thread scheduler.
+
+On line t1 & t2 both threads get started but when it reaches end of the psvm then only it gets completed and prints whatever was inside them.
+
+
+
+public class TheadExample{
+
+psvm(){
+Thread one = new Thread(() -> {
+for(int i=0; i<5; i++){
+sout("Thread 1 "+i);  // line 1
+}
+});
+
+Thread two = new Thread(() -> {
+for(int i=0; i<5; i++){
+sout("Thread 2 "+i); // line 2
+}
+});
+
+one.start(); // linet1
+two.start(); // linet2
+one.join();
+
+sout("Done executing the thread"); // line 3
+}
+}
+
+because we've used one.join so output would be random Thread1 & Thread2 but as soon as all thread1 gets executed no matter if thread 2 is still getting printed so in between only line3 will get printed. So if you actually want to print line3 after both the threads complete their execution then use two.join as well.
+
+NOTE : When we create & start a thread, they run concurrently with the main thread unless instructed otherwise. But under normal circumstances all threads run independent of each other.
+
+# Join() : The join() method in Java is used to pause the execution of the current thread until the thread on which join() was called finishes execution.

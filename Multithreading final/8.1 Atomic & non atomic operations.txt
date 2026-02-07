@@ -1,0 +1,1 @@
+In Java, an atomic operation is an operation that executes completely or not at all, without the possibility of being interrupted. A non-atomic operation, on the other hand, can be partially executed, allowing other threads to see inconsistent states.

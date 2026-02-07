@@ -1,0 +1,4 @@
+Suppose if there are two threads and there is one cpu, then each thread takes turn one by one to execute the process. So this is called time slicing. In case of multiple cpu cores each thread will have dedicated cpu.
+
+We can build responseive applications, better resource utilisation
+thread context switch is expensive & difficult to design.

@@ -1,0 +1,20 @@
+public class SequentialExecutionDemo{
+
+psvm(){
+demo1();
+demo2();
+}
+
+public static void demo1(){
+for(int i=0; i<5; i++){
+sout("From demo 1 "+ i);
+}
+
+public static void demo2(){
+for(int i=0; i<5; i++){
+sout("From demo 1 "+ i);
+  }
+ }
+}
+
+Note : Remember first main thread gets executed and then other threads because main thread has the highest priority.

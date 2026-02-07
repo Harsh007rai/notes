@@ -1,0 +1,14 @@
+What wait() Does to a Thread
+
+It enters the "Waiting" state (also called "Not Runnable") until another thread calls notify() or notifyAll() on the same object.
+It releases the lock (monitor) on the object it's waiting on, so other threads can access the synchronized resource.
+It does NOT resume automatically—it must be explicitly woken up by another thread.
+It is dependent on inter-thread communication, meaning it is waiting for a signal from another thread.
+
+What sleep() Does to a Thread
+When a thread calls sleep():
+
+It enters the "Timed Waiting" state, meaning the thread remains inactive for a fixed duration.
+It does NOT release any locks—if it holds a lock, no other thread can access the synchronized block.
+
+notifyAll : notify all the waiting threads

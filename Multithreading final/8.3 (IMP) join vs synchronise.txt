@@ -1,0 +1,16 @@
+When you use synchronization, you’re not waiting for a thread to finish its entire execution. Instead, you’re making sure that no two threads execute certain critical sections of code at the same time. This is all about data safety and consistency.
+
+
+When calling join method we get an interrupted exception. When we start two threads simultaneously untill those are finished we don't want any other thread to execute then we can use join.
+
+
+# Example 
+
+psvm(){
+sout("before executing threads");
+one.start(); // one thread got in runnable state(ready)
+two.start();
+sout(after executing threads");
+}
+
+If two threads have same priority then they are executed in FIFO manner.

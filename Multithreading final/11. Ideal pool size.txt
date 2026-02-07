@@ -1,0 +1,6 @@
+Suppose if you have 4 cores in your CPU, then having 100 threads will leasd to the performance degradation.
+
+When you run CPU-intensive tasks with multiple threads, all threads compete for CPU time. The operating system uses time slicing to allocate CPU time to each thread. However, if there are too many threads relative to the number of CPU cores, the overhead from frequent context switching can outweigh the benefits of multithreading and lead to performance degradation.
+This overhead, reduces cache efficiency, and wastes CPU cycles.
+
+# IO Intensive tasks are fire and forget type. You read/write involves external threads to involve and waiting for them. Having more threads allows other tasks to execute while this thread is waiting.

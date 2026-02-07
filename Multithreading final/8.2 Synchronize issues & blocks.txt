@@ -1,0 +1,104 @@
+What Synchronization Does
+Ensures Data Consistency: Synchronization prevents multiple threads from making conflicting updates to shared variables.
+Provides a Locking Mechanism: When one thread acquires the lock for a synchronized block or method, all other threads attempting to access that code are blocked until the lock is released.
+Preserves Execution Order: Synchronization ensures that changes made by one thread are visible to others, avoiding unexpected results due to out-of-order operations.
+
+If you're overriding a method which was synchronized in the parent class then you'll need to synchronize it in the child class when overriding it.
+
+Suppose if you have two static synchronized methods for counting, still it would give inconsistent result as static method gets the class level lock & not the method level and to fix this issue we provide custom lock
+
+
+**********************************
+
+# Scenario
+
+package threadSynchronisation;
+
+public class SynchronisationIssue {
+    private static int counter1 = 0;
+    private static int counter2 = 0;
+
+    public static void main(String[] args) {
+        Thread one = new Thread(() -> {
+            for (int i = 0; i < 10000; i++) {
+                increment1();
+            }
+        });
+
+        Thread two = new Thread(() -> {
+            for (int i = 0; i < 10000; i++) {
+                increment2();
+            }
+        });
+
+        one.start();
+        two.start();
+
+        try {
+            one.join();
+            two.join();
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        }
+
+        System.out.println("Counter values : Counter 1 " + counter1 + " Counter 2 " + counter2);
+    }
+
+    private synchronized static void increment1() {
+        counter1++;
+    }
+
+    private synchronized static void increment2() {
+        counter2++;
+    }
+}
+
+____________________________________________________________________________
+
+package threadSynchronisation;
+
+public class LockWithCustomObjects {
+    private static int counter1 = 0;
+    private static int counter2 = 0;
+
+    private static final Object lock1 = new Object();
+    private static final Object lock2 = new Object();
+
+    public static void main(String[] args) {
+        Thread one = new Thread(() -> {
+            for (int i = 0; i < 10000; i++) {
+                increment1();
+            }
+        });
+
+        Thread two = new Thread(() -> {
+            for (int i = 0; i < 10000; i++) {
+                increment2();
+            }
+        });
+
+        one.start();
+        two.start();
+
+        try {
+            one.join();
+            two.join();
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        }
+
+        System.out.println("Counter values : Counter 1 " + counter1 + " Counter 2 " + counter2);
+    }
+
+    private static void increment1() {
+        synchronized (lock1) {
+            counter1++;
+        }
+    }
+
+    private static void increment2() {
+        synchronized (lock2) {
+            counter2++;
+        }
+    }
+}

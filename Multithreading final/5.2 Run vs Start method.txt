@@ -1,0 +1,46 @@
+🧠 Core Idea:
+start() creates a new thread of execution. run() just calls a method in the current thread.
+
+🔍 What happens when you call start()?
+JVM creates a new call stack / thread.
+
+That new thread then calls your run() method internally.
+
+This is true multithreading — now two threads can run in parallel.
+
+java
+Copy
+Edit
+Thread t = new Thread(() -> System.out.println("In thread"));
+t.start();  // ✅ new thread is created and run() is called on it
+
+❌ What if you call run() directly?
+
+No new thread is created. It just behaves like a normal method call — runs on the current thread (e.g., main). You lose the benefit of multithreading.
+
+java
+Copy
+Edit
+Thread t = new Thread(() -> System.out.println("In thread"));
+t.run();   // ⚠️ runs like a normal method — no new thread
+
+
+🔄 Think of it like this:
+
+Method	What it does
+start()	Boots up a new thread and invokes run() inside it.
+run()	Just a normal method, called like any other, with no thread magic.
+
+🧪 Code Comparison
+
+java
+Copy
+Edit
+public class Demo {
+    public static void main(String[] args) {
+        Thread t = new Thread(() -> System.out.println("Thread: " + Thread.currentThread().getName()));
+
+        t.run();   // Prints: main
+        t.start(); // Prints: Thread-0 (or similar)
+    }
+}

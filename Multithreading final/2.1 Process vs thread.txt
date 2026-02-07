@@ -1,0 +1,8 @@
+Process is an instance of program execution. When you enter an application its a process. The OS assigns it's own stack & heap memory area.
+
+# Threads
+
+* Threads are referred to as the smallest parts of a process that simply let a program execute efficiently with other parts or threads of the process at the same time. 
+* They share a common address space of their parent process and are independent of each other.
+* A single process may contain multiple threads.
+* Thread is a lightweight process.

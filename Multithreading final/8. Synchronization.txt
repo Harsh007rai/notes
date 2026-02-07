@@ -1,0 +1,84 @@
+# Check the below code first
+
+In the below code the ideal output should have been 20000 but due to inconsistency or the race condition we're getting random results other that 20k like 12532, 14092. 
+
+In the below code the counter is a shared resource so now we need to understand is when each thread persoms increment operation on the thread what steps it goes through
+
+1. load
+2. increment
+3. set back the value // counter = counter + 1;
+
+So suppose if thread1 has completed step2 but before it could've done step3, thread2 took the shared resource and for it the value is still the initial one as for t1 step3 was not completed. So that's how the inconsistent result would occur.
+
+public class SynchronisationDemo {
+
+    private static int counter = 0;
+
+    public static void main(String[] args) {
+        Thread one = new Thread(() -> {
+            for (int i = 0; i < 10000; i++) {
+                counter++;
+            }
+        });
+
+        Thread two = new Thread(() -> {
+            for (int i = 0; i < 10000; i++) {
+                counter++;
+            }
+        });
+
+        one.start();
+        two.start();
+
+        try {
+            one.join();
+            two.join();
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        }
+
+        System.out.println("Counter is : " + counter);
+    }
+
+}
+
+**********************************************************************************
+
+# The above issue can be fixed by using synchronized method so only one thread at a time can call increment method & access that shared resource(in our case its counter)
+
+public class SynchronisationDemo {
+
+    private static int counter = 0;
+
+    public static void main(String[] args) {
+        Thread one = new Thread(() -> {
+            for (int i = 0; i < 10000; i++) {
+                //counter++;
+                increment();
+            }
+        });
+
+        Thread two = new Thread(() -> {
+            for (int i = 0; i < 10000; i++) {
+                //counter++;
+                increment();
+            }
+        });
+
+        one.start();
+        two.start();
+
+        try {
+            one.join();
+            two.join();
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        }
+
+        System.out.println("Counter is : " + counter);
+    }
+
+    private synchronized static void increment() {
+        counter++;
+    }
+}

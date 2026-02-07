@@ -1,0 +1,117 @@
+Runnable task do not return anything so we'll need to use callable interface instead. Also instead of service.execute we'll have to use service.submit and pass callable task in it. You can also pass runnable in it.
+
+Think of Future<Integer> as an (placeholder) empty envelope that will eventually hold an Integer.
+Right after you submit the task you have:
+
+Example : 
+
+public class CallableDemo{
+psvm(){
+try(ExecutorService executorService = Executors.newFixedThreadPool(2)){
+Future<Integer> result = executorService.submit(new ReturnValueTask());
+
+sout(result.get()); // throws execution & interrupted exceptions.
+}
+}
+
+class ReturnValueTask implements Callable<Integer>{
+@Override
+public Integer call() throws Exception{
+return 12;
+  }
+}
+
+          ┌─────────────────────────┐
+          │         Heap            │
+          │  • Future<Integer>      │
+          │  • Callable<Integer>    │
+          │  • LinkedBlockingQueue  │
+   GC ───►│  • Thread objects       │
+          └─────────────────────────┘
+                   ▲
+                   │reference
+                   │
+          ┌─────────────────────────┐
+          │  Native Thread Area     │
+          │  • per‑thread stack     │
+          │  • TLS pointer table    │
+          └─────────────────────────┘
+
+
+🧩 Step 1: What is Callable<Integer>?
+Callable<Integer> is a task that returns an Integer.
+
+Think of it like a task you hand to someone, saying,
+
+"Here, please do this calculation and bring me the result later."
+
+java
+Copy
+Edit
+Callable<Integer> task = () -> {
+    // some heavy calculation
+    return 42;
+};
+Callable<Integer> itself is just a task definition, not its actual result.
+
+🚧 Step 2: Why doesn’t the executor method just return Integer directly?
+When you hand a task to an executor, it starts processing it in the background (another thread).
+
+If the method returned Integer immediately, it would have to block and wait until the task is done. That would defeat the whole purpose of using threads!
+
+To keep it asynchronous, Java returns something else instead—a placeholder for the result: Future<Integer>.
+
+🎯 Step 3: What exactly is a Future<Integer>?
+A Future<Integer> is simply an object representing a result that isn't ready yet. You can use it to:
+
+Wait for the result later (using .get()).
+
+Check if the task is finished (.isDone()).
+
+Cancel the task (.cancel()).
+
+Think of it like a ticket:
+
+You submit a task, you immediately get a ticket (the Future).
+
+You can continue doing other stuff.
+
+Later, you can use the ticket to pick up the actual result once it's done.
+
+🚦 Step 4: Quick example to clarify everything:
+java
+Copy
+Edit
+ExecutorService executor = Executors.newSingleThreadExecutor();
+
+Callable<Integer> callableTask = () -> {
+    Thread.sleep(2000); // simulate delay
+    return 10 + 20;
+};
+
+Future<Integer> future = executor.submit(callableTask);
+
+// Do other work here while callableTask runs in background
+
+// Later, when you need the result:
+int result = future.get(); // blocks here if not yet completed
+System.out.println("Result: " + result); // Result: 30
+
+executor.shutdown();
+🔍 Step 5: The relationship between Callable and Future
+Concept	Role	Analogy
+Callable	The task itself.	The "order" you give to a kitchen.
+Future	A placeholder for task’s result (or error).	Your order number ticket to pick up your food when ready.
+
+You never directly get your food (Integer) immediately upon ordering (Callable). You get a ticket (Future) and use it to pick up the result once ready.
+
+🎓 Why the Java designers chose this design:
+Non-blocking execution: Don't force your main thread to wait.
+
+Flexibility: You control when (or if) to wait for the result.
+
+Cancellability: Gives you power to cancel tasks.
+
+🚩 Quick interview summary:
+"Callable<Integer> defines a task that returns an integer. The executor doesn't return the integer directly because the task runs asynchronously. Instead, it gives you a Future<Integer>, a ticket object that lets you wait for, retrieve, or cancel the result later."
+

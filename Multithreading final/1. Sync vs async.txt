@@ -1,0 +1,4 @@
+A synchronous task is one where a thread starts a task and waits for it to finish before continuing. This means execution happens sequentially, and one task must complete before the next starts. 
+
+An asynchronous task is one that does not block execution. Instead of waiting for a task to complete, the program moves on to execute the next instruction. This is useful in improving performance and responsiveness.
+

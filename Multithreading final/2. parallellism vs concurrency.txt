@@ -1,0 +1,152 @@
+1. Concurrency
+
+Definition:
+Concurrency refers to the ability of a system to handle multiple tasks at the same time by managing them efficiently(i.e. by context switching).. However, these tasks may not actually run simultaneously; instead, they may be interleaved through scheduling.
+Tasks in concurrency are independent of each other so they might start and stop depending on their execution and process and may not execute simultaneously.
+
+Key Characteristics:
+Task Switching: Multiple tasks are executed by switching between them (context switching).
+Doesn’t Require Multiple Cores: Even a single-core CPU can achieve concurrency by quickly switching between tasks.
+Useful for I/O-bound Tasks: Concurrency is widely used in scenarios where tasks spend time waiting (e.g., network calls, database queries, file reading).
+Example of Concurrency:
+Imagine a single-person restaurant chef who prepares multiple orders. The chef may start cooking dish A, then while it's cooking, he starts preparing dish B. He switches between them, ensuring both get completed.
+
+# Concurrency in Java (Using Threads):
+
+class Task1 implements Runnable {
+    public void run() {
+        System.out.println("Task1 started");
+        try { Thread.sleep(2000); } catch (InterruptedException e) {}
+        System.out.println("Task1 completed");
+    }
+}
+
+class Task2 implements Runnable {
+    public void run() {
+        System.out.println("Task2 started");
+        try { Thread.sleep(1000); } catch (InterruptedException e) {}
+        System.out.println("Task2 completed");
+    }
+}
+
+public class ConcurrencyExample {
+    public static void main(String[] args) {
+        Thread t1 = new Thread(new Task1());
+        Thread t2 = new Thread(new Task2());
+
+        t1.start();
+        t2.start();
+    }
+}
+
+________________________________________________________________
+
+# Output
+
+Task1 started
+Task2 started
+Task2 completed
+Task1 completed
+
+****************************************************************************************************************************
+
+2. Parallelism
+Definition:
+Parallelism refers to executing multiple tasks exactly at the same time by using multiple processing units (cores, processors, or distributed computing). Those multiple tasks can be the part of the same entity.
+Parallelism is all about breaking down a task into smaller non-related subtasks which can then be executed concurrently.
+
+Key Characteristics:
+Truly Simultaneous Execution: Multiple tasks run at the exact same time.
+Requires Multiple Cores or Processors: Parallelism is effective only when the system has multiple execution units.
+Useful for CPU-bound Tasks: Ideal for computations that can be broken into independent subtasks.
+Example of Parallelism:
+Imagine a restaurant where multiple chefs are cooking different dishes simultaneously. Since multiple chefs are working at the same time, more dishes get prepared faster.
+
+# Parallelism in Java (Using ForkJoinPool):
+
+import java.util.concurrent.RecursiveTask;
+import java.util.concurrent.ForkJoinPool;
+
+class SumTask extends RecursiveTask<Integer> {
+    private int[] arr;
+    private int start, end;
+
+    public SumTask(int[] arr, int start, int end) {
+        this.arr = arr;
+        this.start = start;
+        this.end = end;
+    }
+
+    @Override
+    protected Integer compute() {
+        if (end - start <= 2) {
+            return arr[start] + arr[end - 1];
+        }
+        
+        int mid = (start + end) / 2;
+        SumTask leftTask = new SumTask(arr, start, mid);
+        SumTask rightTask = new SumTask(arr, mid, end);
+        
+        leftTask.fork(); // Start left task in parallel
+        int rightResult = rightTask.compute();
+        int leftResult = leftTask.join(); // Wait for left task
+        
+        return leftResult + rightResult;
+    }
+}
+
+public class ParallelismExample {
+    public static void main(String[] args) {
+        ForkJoinPool pool = new ForkJoinPool();
+        int[] arr = {1, 2, 3, 4, 5, 6, 7, 8};
+        SumTask task = new SumTask(arr, 0, arr.length);
+        int sum = pool.invoke(task);
+        System.out.println("Sum: " + sum);
+    }
+}
+Expected Output:
+makefile
+Copy
+Edit
+Sum: 36
+
+***********************************************************************************************
+
+4. Can They Be Used Together?
+Yes! Concurrent programs can also be parallelized.
+For example, in a web server:
+
+Concurrency allows handling multiple requests at once (without blocking).
+Parallelism speeds up processing by distributing tasks across multiple CPU cores.
+Example: Java Parallel Streams (Concurrency + Parallelism)
+java
+Copy
+Edit
+import java.util.List;
+import java.util.stream.IntStream;
+
+public class ParallelStreamExample {
+    public static void main(String[] args) {
+        List<Integer> numbers = IntStream.range(1, 10).boxed().toList();
+
+        // Using parallel stream for parallel execution
+        numbers.parallelStream().forEach(n -> 
+            System.out.println(Thread.currentThread().getName() + " -> " + n)
+        );
+    }
+}
+Expected Output (Threads May Vary)
+rust
+Copy
+Edit
+ForkJoinPool.commonPool-worker-1 -> 1
+ForkJoinPool.commonPool-worker-2 -> 2
+ForkJoinPool.commonPool-worker-3 -> 3
+ForkJoinPool.commonPool-worker-1 -> 4
+...
+Here, Java automatically assigns tasks to multiple worker threads, combining concurrency and parallelism.
+
+*****************************************************************************************************
+
+If tasks involve waiting (like network requests, file I/O, or database queries) → Use concurrency.
+If tasks involve heavy computations (like mathematical calculations, simulations, or AI training) → Use parallelism.

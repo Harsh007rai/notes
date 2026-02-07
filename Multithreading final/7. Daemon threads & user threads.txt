@@ -1,0 +1,58 @@
+# Daemon & user threads
+
+On the basis of surface of execution, theads can be of two types
+* Daemon threads
+* User threads
+
+When a java program starts the main thread (main method thread) starts running immediately. We can start a child thread from the main thread. The main thread is the last thread to finish execution in the normal circumstances, because it has to perform various shutdown operations.
+- Daemon threads are intended to be helper threads which can run in background and are of low priority. (ex GC thread)
+- Thread priority of a daemon thread is inherited from its parent thread. If a user thread with priority = 5 (the default priority in Java) creates a daemon thread, then that daemon thread will also get priority 5, unless you explicitly change it.
+- Daemon threads are terminated by the JVM when all other threads are terminated or done with their executions.
+- So in normal circumstances user threads are allowed to terminate once they are done with their execution, however the daemon threads are shutdown by JVM once all other threads are done executing.
+
+In the below example daemon thread will be executed for 4-5 times but it should've executed for about 499 times but as usrThread got terminated after 5 secs(i.e. 5000 ms) so what happened was as soon as the user thread execution got started, it got assigned to CPU & went to sleep for 5 secs. So in that time only daemon thread started its execution and got assigned to the CPU, but as user thread gained control(active) after 5 seconds and after the process it got terminated. Though Daemon thread was running but as no user thread was running so it got shut down.
+
+
+** Note : To make a user/normal thread a daemon thread we use threadName.setDaemon(true);
+NOTE : Usually when there is no other thread to contenst for the CPU daemon thread takes controll. Also its thread priority is low.
+
+# Example
+
+public class DaemonUserThreadDemo {
+    public static void main(String[] args) {
+        Thread bgThread = new Thread(new DaemonHelper());
+        Thread usrThread = new Thread(new UserThreadHelper());
+        bgThread.setDaemon(true);
+
+        bgThread.start();
+        usrThread.start();
+    }
+}
+
+class DaemonHelper implements Runnable {
+    @Override
+    public void run() {
+        int count = 0;
+        while (count < 500) {
+            try {
+                Thread.sleep(1000);
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
+            count++;
+            System.out.println("Daemon helper running ...");
+        }
+    }
+}
+
+class UserThreadHelper implements Runnable {
+    @Override
+    public void run() {
+        try {
+            Thread.sleep(5000);
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        }
+        System.out.println("User Thread Helper done with execution!");
+    }
+}

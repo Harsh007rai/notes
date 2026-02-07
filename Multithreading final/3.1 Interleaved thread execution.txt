@@ -1,0 +1,23 @@
+
+
+🔍 Phrase: Interleaved Thread Execution
+✅ 1. Interleaved
+Meaning:
+To mix things together by alternating their order.
+
+🔁 Like:
+
+Mixing cards from two decks.
+
+Or:
+
+yaml
+Copy
+Edit
+A1 A2 A3 A4
+B1 B2 B3
+→ Interleaved: A1 B1 A2 B2 A3 B3 A4
+So, interleaving means:
+
+"Instead of finishing one thing completely before starting another, we do small parts of each one in turn."
+

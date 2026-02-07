@@ -1,0 +1,47 @@
+schedule(Runnable task, long delay, TimeUnit unit). Once, delay after you call it.
+
+scheduleAtFixedRate(Runnable task, long initialDelay, long period, TimeUnit unit)
+First run after initialDelay, subsequent runs every period measured from the scheduled start time of the previous run.
+
+scheduleWithFixedDelay(Runnable task, long initialDelay, long delay, TimeUnit unit)
+
+scheduleAtFixedRate(..., period = 5s)        scheduleWithFixedDelay(..., delay = 5s)
+time →                                        time →
+0s       5s      10s     15s ...              0s       5s      10s     15s ...
+|--------|--------|--------|                  |--------|        |--------|
+run3s    run3s    run3s                        run3s           run3s
+^            ^                                     ^             ^
+fires even though prev run                        waits until previous
+still running → can overlap                       run finished + 5s
+
+
+public class ScheduleDemo{
+psvm() throws interruptedException{
+ScheduledExecutorService sc = Executors.newScheduledThreadPool(2);
+sc.scheduleAtFixedRate(() -> {
+sout("Tick " + LocalTime.now()), 0, 1, TimeUnit.SECONDS); // here first argument is a runnable task
+
+se.schedule(() -> sout("Bye"), 10, TimeUnit.SECONDS);
+
+THread.sleep(12000);
+se.shutdown();
+}
+}
+}
+}
+
+
+3. The mental picture
+
+ submit() / execute() ───────────────┐
+                                     ▼
+                              +-----------------+
+                              |     Task Q      |  (blocking queue)
+                              +-----------------+
+                        ┌──────────┴──────────┐
+                        ▼                     ▼
+                 [Worker-1]             [Worker-2]  ... [Worker-N]
+                     |                       |
+                 take task                take task
+                   run                       run
+                 repeat                    repeat
